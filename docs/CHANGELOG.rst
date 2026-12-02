@@ -4,6 +4,7 @@ Change Log
 
 Unreleased
 ====================
+- Fixed SOMD bound-leg setup to use the first ensemble_equilibration's Boresch restraint for both production and the analytical correction.
 
 0.5.0
 ====================

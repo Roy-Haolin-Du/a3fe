@@ -491,11 +491,9 @@ class Leg(_SimulationRunner):
             for i in range(self.ensemble_size)
         ]
 
-        # Check if we have already run any ensemble equilibration simulations
         outdirs_to_run = [outdir for outdir in outdirs if not _os.path.isdir(outdir)]
-        outdirs_already_run = [outdir for outdir in outdirs if _os.path.isdir(outdir)]
         self._logger.info(
-            f"Found {len(outdirs_already_run)} ensemble equilibration directories already run."
+            f"Found {len(outdirs) - len(outdirs_to_run)} existing ensemble equilibration directories."
         )
 
         for outdir in outdirs_to_run:
@@ -542,29 +540,34 @@ class Leg(_SimulationRunner):
                     output_dir=outdir,
                 )
 
-        # Check that the required output files have been produced, since jobs can fail silently
-        for outdir in outdirs_to_run:
+        # Recollect GROMACS coordinates from the final output in existing directories as well.
+        is_gromacs = self.engine_type == _EngineType.GROMACS
+        outdirs_to_collect = outdirs if is_gromacs else outdirs_to_run
+        for outdir in outdirs_to_collect:
             for file in self._ensemble_equilibration_output_files():
                 if not _os.path.isfile(f"{outdir}/{file}"):
                     raise RuntimeError(
-                        f"Ensemble equilibration failed to produce {file}. Please check the output of the "
-                        f"last log in {outdir} directory for errors."
+                        f"Ensemble equilibration in {outdir} is missing {file}. "
+                        "Check the job logs before running setup again."
                     )
 
         # Give the output files unique names
         coordinate_prefix, coordinate_extension = (
             self.engine_backend.coordinate_prefix_and_extension
         )
-        equil_numbers = [int(outdir.split("_")[-1]) for outdir in outdirs_to_run]
-        for equil_number, outdir in zip(equil_numbers, outdirs_to_run):
-            _subprocess.run(
-                [
-                    "mv",
-                    f"{outdir}/{self.engine_backend.ensemble_equilibration_coordinate_file}",
-                    f"{outdir}/{coordinate_prefix}_{equil_number}.{coordinate_extension}",
-                ],
-                check=True,
+        equil_numbers = [int(outdir.split("_")[-1]) for outdir in outdirs_to_collect]
+        for equil_number, outdir in zip(equil_numbers, outdirs_to_collect):
+            source = (
+                f"{outdir}/{self.engine_backend.ensemble_equilibration_coordinate_file}"
             )
+            destination = (
+                f"{outdir}/{coordinate_prefix}_{equil_number}.{coordinate_extension}"
+            )
+            if is_gromacs:
+                # Keep the final output available for validation on later setup attempts.
+                _shutil.copy(source, destination)
+            else:
+                _shutil.move(source, destination)
 
         # Load the system and mark the ligand to be decoupled
         self._logger.info("Loading pre-equilibrated system...")

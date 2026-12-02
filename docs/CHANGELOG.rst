@@ -5,7 +5,9 @@ Change Log
 Unreleased
 ====================
 
-- Fixed the GROMACS production runs starting from the pre-equilibrated structure instead of the final structures of the ensemble equilibration runs, and incomplete GROMACS ensemble equilibration runs not being detected.
+- GROMACS production setup uses the final ensemble equilibration coordinates,
+  including when reusing existing equilibration directories. Setup reports missing
+  equilibration outputs before preparing production.
 
 0.5.0
 ====================

@@ -21,6 +21,7 @@ class SomdBackend(_EngineBackend):
     run_engine = "SOMD"
     supports_adaptive = True
     coordinate_prefix_and_extension = ("somd", "rst7")
+    ensemble_equilibration_coordinate_file = "somd.rst7"
     required_input_files = ("somd.prm7", "somd.rst7", "somd.pert")
     restart_file_pattern = "*.s3"
     config_file_suffixes = (".cfg",)
@@ -49,7 +50,7 @@ class SomdBackend(_EngineBackend):
         return stage_type.bss_perturbation_type
 
     def ensemble_equilibration_output_files(self, leg_type: _LegType) -> _List[str]:
-        return ["somd.rst7"]
+        return [self.ensemble_equilibration_coordinate_file]
 
     def get_equilibrated_data_files(
         self, output_dir: str

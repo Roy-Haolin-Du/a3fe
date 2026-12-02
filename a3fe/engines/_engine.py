@@ -25,6 +25,9 @@ class EngineBackend(_ABC):
     coordinate_prefix_and_extension: _Tuple[str, str]
     """Prefix and extension of the engine coordinate file."""
 
+    ensemble_equilibration_coordinate_file: str
+    """Final coordinate filename produced by ensemble equilibration."""
+
     required_input_files: _Tuple[str, ...]
     """Files required to run a simulation."""
 
@@ -53,13 +56,6 @@ class EngineBackend(_ABC):
     def ensemble_equilibration_output_files(self, leg_type: _LegType) -> _List[str]:
         """Return the files expected from ensemble equilibration."""
         pass
-
-    @property
-    def ensemble_equilibration_coordinate_file(self) -> str:
-        """Name of the file holding the final coordinates of an ensemble
-        equilibration run, which are the starting point of a production run."""
-        prefix, extension = self.coordinate_prefix_and_extension
-        return f"{prefix}.{extension}"
 
     @_abstractmethod
     def get_equilibrated_data_files(
